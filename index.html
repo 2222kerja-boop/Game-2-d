@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Outpost Defense - Cartoon Survival</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- TOP HUD BAR -->
+    <header class="top-hud">
+      <div class="currency-pill">
+        <span class="icon-coin">👑</span>
+        <span id="hud-gold">1228</span>
+      </div>
+      <div class="currency-pill">
+        <span class="icon-gem">💎</span>
+        <span id="hud-gem">65</span>
+      </div>
+      <div class="currency-pill energy-pill" id="btn-refill-energy" title="Tap untuk isi energi (+10)">
+        <span class="icon-energy">⚡</span>
+        <span id="hud-energy">43/50</span>
+        <span class="plus-badge">+</span>
+      </div>
+      <button id="btn-sound" class="sound-toggle" aria-label="Suara">🔊</button>
+    </header>
+
+    <!-- MAIN SCREEN CONTAINER -->
+    <main class="screen-container">
+      <!-- TAB 1: SHOP -->
+      <section id="tab-shop" class="tab-screen hidden">
+        <div class="scroll-content">
+          <div class="section-banner">Daily Shards</div>
+          <div class="shop-grid" id="shop-shards-grid"></div>
+
+          <div class="section-banner purple">Chest</div>
+          <div class="chest-card">
+            <div class="chest-header">
+              <h2>Gear Chest</h2>
+              <button class="info-btn" onclick="showToast('Buka peti untuk mendapatkan Shard Senjata & Gold acak!')">i</button>
+            </div>
+            <div class="chest-visual">
+              <div class="cartoon-chest">🧰</div>
+              <div class="chest-bubbles">
+                <span>🪖</span>
+                <span>🥽</span>
+                <span>🧨</span>
+              </div>
+            </div>
+            <p class="chest-desc">Dapatkan Shard Senjata & Gold secara acak!</p>
+            <div class="chest-actions">
+              <button class="btn-cartoon btn-white" id="btn-chest-free">▶ Free</button>
+              <button class="btn-cartoon btn-green" id="btn-chest-1">💎 50<br><small>Open 1x</small></button>
+              <button class="btn-cartoon btn-yellow" id="btn-chest-10">💎 450<br><small>Open 10x</small></button>
+            </div>
+          </div>
+
+          <div class="section-banner orange">Gold</div>
+          <div class="gold-grid">
+            <div class="shop-item-card">
+              <div class="item-title">A Bit of Gold</div>
+              <div class="item-art">🪙</div>
+              <div class="item-amount">2000</div>
+              <button class="btn-buy" id="btn-gold-free">▶ Free</button>
+            </div>
+            <div class="shop-item-card">
+              <div class="item-title">A Bag of Gold</div>
+              <div class="item-art">💰</div>
+              <div class="item-amount">5000</div>
+              <button class="btn-buy gem" id="btn-gold-100">💎 100</button>
+            </div>
+            <div class="shop-item-card">
+              <div class="item-title">A Pile of Gold</div>
+              <div class="item-art">🏆</div>
+              <div class="item-amount">18.0K</div>
+              <button class="btn-buy gem" id="btn-gold-300">💎 300</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: BASE -->
+      <section id="tab-base" class="tab-screen hidden">
+        <div class="base-yard">
+          <div class="fence-top"></div>
+          <div class="deco-pine" style="left: 6%; top: 8%;">🌲</div>
+          <div class="deco-pine" style="right: 5%; top: 10%;">🌲</div>
+          <div class="deco-tires" style="right: 16%; top: 6%;">🛞🛞</div>
+
+          <button class="preview-btn" onclick="showToast('Markas Lv.' + state.baseLevel + ': Pertahanan +'+ (state.baseLevel*15) +' HP')">
+            🔍<span>Preview</span>
+          </button>
+
+          <div class="armory-building" id="btn-armory">
+            <div class="armory-roof"></div>
+            <div class="armory-body">
+              <div class="armory-door"></div>
+            </div>
+            <div class="armory-label">Armory</div>
+          </div>
+
+          <!-- Milestone Rewards -->
+          <div class="milestone-row">
+            <button class="milestone-badge" id="btn-claim-m10">
+              <span>👑</span>
+              <small>x1000</small>
+            </button>
+            <button class="milestone-badge" id="btn-claim-m20">
+              <span>🧱</span>
+              <small>Reinforce</small>
+            </button>
+          </div>
+        </div>
+
+        <!-- Base Upgrade Panel -->
+        <div class="base-upgrade-panel">
+          <div class="milestone-progress-wrap">
+            <div class="milestone-bar">
+              <div class="milestone-fill" id="base-milestone-fill" style="width: 30%;"></div>
+              <div class="milestone-star" id="base-level-star">6</div>
+            </div>
+            <div class="milestone-labels">
+              <span></span>
+              <span>Lv.10</span>
+              <span>Lv.20</span>
+            </div>
+          </div>
+
+          <div class="stat-summary-row">
+            <div class="stat-pill">🗡️ <span id="stat-atk-val">4</span></div>
+            <div class="stat-pill">⏳ <span id="stat-aspd-val">0.20%</span></div>
+            <div class="stat-pill">💥 <span id="stat-crit-val">0.20%</span></div>
+          </div>
+
+          <div class="upgrade-cards-row">
+            <div class="upg-card" id="upg-atk">
+              <div class="upg-lvl" id="lbl-atk-lvl">Lv.2</div>
+              <div class="upg-icon">🗡️</div>
+              <div class="upg-bonus">+1</div>
+              <div class="upg-name">ATK</div>
+              <button class="upg-cost-btn" id="btn-buy-atk">👑 1360</button>
+            </div>
+            <div class="upg-card" id="upg-aspd">
+              <div class="upg-lvl" id="lbl-aspd-lvl">Lv.2</div>
+              <div class="upg-icon">⏳</div>
+              <div class="upg-bonus">+0.1%</div>
+              <div class="upg-name">Attack Speed</div>
+              <button class="upg-cost-btn" id="btn-buy-aspd">👑 1360</button>
+            </div>
+            <div class="upg-card" id="upg-crit">
+              <div class="upg-lvl" id="lbl-crit-lvl">Lv.2</div>
+              <div class="upg-icon">💥</div>
+              <div class="upg-bonus">+0.1%</div>
+              <div class="upg-name">Crit Rate</div>
+              <button class="upg-cost-btn" id="btn-buy-crit">👑 1360</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: BATTLE (DEFAULT ACTIVE) -->
+      <section id="tab-battle" class="tab-screen active">
+        <!-- Battle Overlay HUD -->
+        <div class="battle-top-controls">
+          <div class="battle-exp-row">
+            <div class="badge-shield">🛡️ <span id="battle-kills">0</span></div>
+            <div class="exp-bar-container">
+              <div class="exp-bar-fill" id="battle-exp-fill" style="width: 35%;"></div>
+              <span class="exp-bar-text" id="battle-lvl-text">Lv.1</span>
+            </div>
+          </div>
+
+          <div class="wave-nodes-row" id="wave-nodes">
+            <div class="wave-node done">1</div>
+            <div class="wave-line done"></div>
+            <div class="wave-node current">2</div>
+            <div class="wave-line"></div>
+            <div class="wave-node">3</div>
+            <div class="wave-line"></div>
+            <div class="wave-node">4</div>
+            <div class="wave-line"></div>
+            <div class="wave-node">5</div>
+            <div class="wave-dots">•••</div>
+            <div class="wave-node boss">💀10</div>
+          </div>
+
+          <div class="battle-action-btns">
+            <button class="ctrl-btn" id="btn-pause">⏸</button>
+            <button class="ctrl-btn speed-btn" id="btn-speed">⏩ x1</button>
+            <button class="ctrl-btn restart-btn hidden" id="btn-restart">🔄 Retry</button>
+          </div>
+        </div>
+
+        <!-- Game Canvas -->
+        <canvas id="battle-canvas"></canvas>
+
+        <!-- Bottom Weapon Dock -->
+        <div class="weapon-dock">
+          <div class="dock-label">Guns</div>
+          <div class="weapon-slots" id="weapon-slots"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4 & 5: LOCKED / COMING SOON -->
+      <section id="tab-locked" class="tab-screen hidden">
+        <div class="placeholder-screen">
+          <div class="big-lock">🔒</div>
+          <h2>Mode Ekspedisi Terkunci</h2>
+          <p>Selesaikan Wave 10 (Boss) di mode Battle untuk membuka fitur ini!</p>
+        </div>
+      </section>
+
+      <section id="tab-coming" class="tab-screen hidden">
+        <div class="placeholder-screen">
+          <div class="big-lock">🚧</div>
+          <h2>Segera Hadir</h2>
+          <p>Mode PvP Arena & Clan Raid sedang dalam pembangunan oleh para insinyur markas.</p>
+        </div>
+      </section>
+    </main>
+
+    <!-- BOTTOM TAB NAVIGATION -->
+    <nav class="bottom-nav">
+      <button class="nav-btn" data-tab="tab-shop">
+        <span class="nav-icon">🏪</span>
+        <span class="nav-text">Shop</span>
+      </button>
+      <button class="nav-btn" data-tab="tab-base">
+        <span class="nav-icon">🛡️</span>
+        <span class="nav-text">Base</span>
+      </button>
+      <button class="nav-btn active" data-tab="tab-battle">
+        <span class="nav-icon">⚔️</span>
+        <span class="nav-text">Battle</span>
+        <span class="nav-dot"></span>
+      </button>
+      <button class="nav-btn" data-tab="tab-locked">
+        <span class="nav-icon">🔒</span>
+        <span class="nav-text">Locked</span>
+      </button>
+      <button class="nav-btn" data-tab="tab-coming">
+        <span class="nav-icon">🔒</span>
+        <span class="nav-text">Coming Soon</span>
+      </button>
+    </nav>
+
+    <!-- ENHANCEMENT MODAL (LEVEL UP) -->
+    <div id="modal-enhancement" class="modal-overlay hidden">
+      <div class="spotlight-beam"></div>
+      <div class="enhancement-container">
+        <div class="ribbon-banner">Enhancement</div>
+        <div class="cards-grid" id="enhancement-cards"></div>
+        <div class="enhancement-footer">
+          <button class="btn-cartoon btn-orange" id="btn-reroll">▶ Change A Batch</button>
+          <button class="btn-cartoon btn-purple" id="btn-claim-all">▶ I Want All</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- GACHA / CHEST RESULT MODAL -->
+    <div id="modal-gacha" class="modal-overlay hidden">
+      <div class="gacha-box">
+        <h3>Hadiah Peti!</h3>
+        <div id="gacha-results" class="gacha-results-grid"></div>
+        <button class="btn-cartoon btn-green" onclick="closeGachaModal()">Klaim</button>
+      </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast" class="toast hidden"></div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
